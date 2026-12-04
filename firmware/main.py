@@ -1,0 +1,177 @@
+# CyberBrick Mouse Jiggler
+# Runs on a CyberBrick Multi-Function Core board (ESP32-C3, MicroPython).
+#
+# Wiring (official CyberBrick parts):
+#   - DC gear motor  -> 2-pin "- +" motor port (GPIO 4 / GPIO 5)
+#   - Push button    -> 3-pin port, plug at the far right on V + D1
+#                       (GPIO 21, reads 0 when pressed)
+#   - Onboard RGB LED is GPIO 8
+#
+# Press the side button to cycle through the modes. The chosen mode is
+# remembered across power cycles.
+
+from machine import Pin, PWM
+import time
+
+try:
+    import neopixel
+except ImportError:
+    neopixel = None
+
+# ---------------------------------------------------------------- settings
+MOTOR_PIN_A = 5          # forward
+MOTOR_PIN_B = 4          # reverse
+BUTTON_PIN = 21
+LED_PIN = 8
+
+PWM_FREQ = 1000          # Hz
+NUDGE_SPEED = 20000      # 0-65535; motor power for a jiggle nudge
+NUDGE_MS = 150           # how long each nudge drives the motor
+NUDGE_GAP_MS = 400       # pause between the forward and back nudge
+SPIN_SPEED = 16000       # motor power for continuous spin mode
+
+LED_BRIGHTNESS = 40      # 0-255
+MODE_FILE = "jiggler_mode.txt"
+
+# Mode 3 (purple) is customisable: seconds between jiggles, or None for a
+# slow continuous spin. The web flasher rewrites this line.
+MODE3_INTERVAL = 15
+
+# (name, seconds between jiggles or None for continuous spin, LED colour)
+MODES = (
+    ("every 30 s", 30, (0, 1, 0)),     # green
+    ("every 5 s", 5, (0, 0, 1)),       # blue
+    ("every %d s" % MODE3_INTERVAL if MODE3_INTERVAL else "slow spin",
+     MODE3_INTERVAL, (1, 0, 1)),       # purple
+)
+
+# ---------------------------------------------------------------- hardware
+fwd = PWM(Pin(MOTOR_PIN_A), freq=PWM_FREQ, duty_u16=0)
+rev = PWM(Pin(MOTOR_PIN_B), freq=PWM_FREQ, duty_u16=0)
+button = Pin(BUTTON_PIN, Pin.IN, Pin.PULL_UP)
+led = neopixel.NeoPixel(Pin(LED_PIN, Pin.OUT), 1) if neopixel else None
+
+
+def motor(speed):
+    """speed > 0 forward, < 0 reverse, 0 stop."""
+    if speed > 0:
+        rev.duty_u16(0)
+        fwd.duty_u16(speed)
+    elif speed < 0:
+        fwd.duty_u16(0)
+        rev.duty_u16(-speed)
+    else:
+        fwd.duty_u16(0)
+        rev.duty_u16(0)
+
+
+def set_led(colour, level=LED_BRIGHTNESS):
+    if led:
+        led[0] = tuple(c * level for c in colour)
+        led.write()
+
+
+def load_mode():
+    try:
+        with open(MODE_FILE) as f:
+            m = int(f.read().strip())
+        if 0 <= m < len(MODES):
+            return m
+    except Exception:
+        pass
+    return 0
+
+
+def save_mode(m):
+    try:
+        with open(MODE_FILE, "w") as f:
+            f.write(str(m))
+    except Exception:
+        pass
+
+
+def show_mode(m):
+    """Blink the mode colour (m + 1) times, then leave it on dimly."""
+    colour = MODES[m][2]
+    for _ in range(m + 1):
+        set_led(colour)
+        time.sleep_ms(150)
+        set_led(colour, 0)
+        time.sleep_ms(150)
+    set_led(colour, 6)
+    print("mode", m + 1, "-", MODES[m][0])
+
+
+# ------------------------------------------------------------- jiggle steps
+# A jiggle is a short sequence of (motor speed, duration ms) steps. It nudges
+# forward, pauses, then nudges back the same amount so the mouse ends up
+# where it started.
+JIGGLE = (
+    (NUDGE_SPEED, NUDGE_MS),
+    (0, NUDGE_GAP_MS),
+    (-NUDGE_SPEED, NUDGE_MS),
+    (0, 0),
+)
+
+
+def main():
+    mode = load_mode()
+    show_mode(mode)
+
+    last_button = 1
+    pressed_at = 0
+    steps = None          # active jiggle sequence (iterator) or None
+    step_end = 0
+    next_jiggle = time.ticks_add(time.ticks_ms(), 1000)
+
+    while True:
+        now = time.ticks_ms()
+
+        # --- button: cycle mode on press (debounced)
+        b = button.value()
+        if b != last_button:
+            last_button = b
+            if b == 0 and time.ticks_diff(now, pressed_at) > 250:
+                pressed_at = now
+                mode = (mode + 1) % len(MODES)
+                save_mode(mode)
+                motor(0)
+                steps = None
+                show_mode(mode)
+                now = time.ticks_ms()
+                next_jiggle = time.ticks_add(now, 1000)
+
+        interval = MODES[mode][1]
+
+        # --- continuous spin mode
+        if interval is None:
+            motor(SPIN_SPEED)
+            time.sleep_ms(10)
+            continue
+
+        # --- run the active jiggle sequence
+        if steps is not None:
+            if time.ticks_diff(now, step_end) >= 0:
+                try:
+                    speed, dur = next(steps)
+                    motor(speed)
+                    step_end = time.ticks_add(now, dur)
+                except StopIteration:
+                    motor(0)
+                    steps = None
+                    set_led(MODES[mode][2], 6)
+        elif time.ticks_diff(now, next_jiggle) >= 0:
+            set_led(MODES[mode][2], LED_BRIGHTNESS)   # brief flash while moving
+            steps = iter(JIGGLE)
+            step_end = now
+            next_jiggle = time.ticks_add(now, interval * 1000)
+
+        time.sleep_ms(10)
+
+
+try:
+    main()
+finally:
+    # Always stop the motor if the program ends (e.g. Ctrl-C while flashing).
+    motor(0)
+    set_led((0, 0, 0), 0)

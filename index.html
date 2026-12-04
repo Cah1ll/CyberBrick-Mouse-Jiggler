@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberBrick Mouse Jiggler – Web Flasher</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #e8eaef;
+    --muted: #9aa3b2; --accent: #4f8cff; --ok: #3ccf7a; --warn: #f2b84b; --err: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); margin-bottom: 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+  ol, ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code, kbd { background: #222733; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: .9em; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .mode { border: 1px solid var(--line); border-radius: 10px; padding: 12px; text-align: center; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; vertical-align: -2px; margin-right: 6px; }
+  .mode b { display: block; }
+  .mode span { color: var(--muted); font-size: .9em; }
+  .mode.custom { border-color: #6b3f8a; }
+  .mode small { color: var(--muted); font-weight: 400; }
+  .mode label { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: .9em; margin: 6px 0; }
+  .mode label.interval { color: var(--text); }
+  .mode label.cont { color: var(--muted); cursor: pointer; }
+  .mode input[type=number] {
+    width: 64px; background: #0b0d11; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 6px; font: inherit; text-align: center;
+  }
+  .mode input[type=number]:disabled { opacity: .4; }
+  .mode input[type=number].bad { border-color: var(--err); }
+  .mode input[type=checkbox] { accent-color: #c25cff; }
+  .hint { color: var(--muted); font-size: .9em; margin: 12px 0 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button {
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.secondary { background: #2a3040; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  label.opt { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .95em; }
+  #status { font-weight: 600; margin-top: 14px; min-height: 1.5em; }
+  #status.ok { color: var(--ok); } #status.err { color: var(--err); } #status.warn { color: var(--warn); }
+  progress { width: 100%; height: 8px; margin-top: 10px; accent-color: var(--accent); }
+  pre#log {
+    background: #0b0d11; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+    height: 220px; overflow: auto; font: 12.5px/1.45 ui-monospace, Consolas, monospace; color: #b9c2d0;
+    white-space: pre-wrap; margin: 12px 0 0;
+  }
+  .note { border-left: 3px solid var(--warn); padding-left: 12px; color: var(--muted); }
+  #unsupported { display: none; border-color: var(--err); }
+  a { color: var(--accent); }
+  @media (max-width: 560px) { .modes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>CyberBrick Mouse Jiggler</h1>
+  <p class="sub">Install the jiggler program on a CyberBrick Multi-Function Core board, straight from your browser.</p>
+
+  <div class="card" id="unsupported">
+    <h2>This browser can't flash the board</h2>
+    <p>Flashing uses the Web Serial API. Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b> on a desktop computer.</p>
+  </div>
+
+  <div class="card">
+    <h2>What it does</h2>
+    <p>The motor nudges the mouse a tiny distance forward and back so your computer stays awake. Press the side button to change mode. The board remembers your mode when you switch it off.</p>
+    <div class="modes">
+      <div class="mode"><b><i class="dot" style="background:#3ccf7a"></i>Mode 1</b><span>Jiggle every 30 s<br>green, 1 blink</span></div>
+      <div class="mode"><b><i class="dot" style="background:#4f8cff"></i>Mode 2</b><span>Jiggle every 5 s<br>blue, 2 blinks</span></div>
+      <div class="mode custom"><b><i class="dot" style="background:#c25cff"></i>Mode 3 <small>(custom)</small></b>
+        <label class="interval">Jiggle every
+          <input type="number" id="m3secs" min="1" max="3600" step="1" value="15" inputmode="numeric"> s</label>
+        <label class="cont"><input type="checkbox" id="m3cont"> Continuous</label>
+        <span>purple, 3 blinks</span>
+      </div>
+    </div>
+    <p class="hint">Mode 3 is set when you flash: pick how often it jiggles (1–3600 s), or tick <b>Continuous</b> for a slow non-stop spin.</p>
+  </div>
+
+  <div class="card">
+    <h2>Wiring</h2>
+    <ul>
+      <li>DC gear motor → 2‑pin motor port <b>− +</b> (GPIO 4 / 5)</li>
+      <li>Push button → 3‑pin port <b>D1</b> (GPIO 21). Push the 2‑pin plug to the <b>far right</b> of the port, so it covers the <b>V</b> and <b>D1</b> pins and leaves <b>G</b> empty.</li>
+      <li>Battery → power switch → board power input</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Flash it</h2>
+    <ol>
+      <li>Plug the board into this computer with a USB‑C data cable.</li>
+      <li>Close any other program using the board (Thonny, CyberBrick app, other tabs).</li>
+      <li>Click <b>Connect &amp; Flash</b> and choose the port named <i>USB JTAG/serial debug unit</i> (or <i>USB Serial Device</i> on Windows).</li>
+    </ol>
+    <div class="row">
+      <button id="flash">Connect &amp; Flash</button>
+      <button id="restore" class="secondary" title="Put back the boot.py that was on the board before the first flash">Restore stock app</button>
+    </div>
+    <div id="status"></div>
+    <progress id="prog" value="0" max="100" hidden></progress>
+    <pre id="log"></pre>
+    <p class="note" style="margin-top:14px">If it can't reach the board, press the board's <b>RESET</b> button (not <b>KEY</b>) while the page says “Connecting…”. Holding KEY while resetting puts the board into Bambu's locked update mode, which this page can't use.</p>
+  </div>
+
+</main>
+
+<script>
+"use strict";
+const FIRMWARE_URL = "firmware/main.py";
+const ESPRESSIF_VID = 0x303a;
+
+const $ = (id) => document.getElementById(id);
+const logEl = $("log"), statusEl = $("status"), prog = $("prog");
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+if (!("serial" in navigator)) {
+  $("unsupported").style.display = "block";
+  $("flash").disabled = true; $("restore").disabled = true;
+}
+
+// ------------------------------------------------------ mode 3 settings
+const m3secs = $("m3secs"), m3cont = $("m3cont");
+m3cont.addEventListener("change", () => { m3secs.disabled = m3cont.checked; m3secs.classList.remove("bad"); });
+m3secs.addEventListener("input", () => m3secs.classList.remove("bad"));
+
+// Returns seconds (integer) or null for continuous spin. Throws on bad input.
+function mode3Setting() {
+  if (m3cont.checked) return null;
+  const v = Number(m3secs.value);
+  if (!Number.isInteger(v) || v < 1 || v > 3600) {
+    m3secs.classList.add("bad"); m3secs.focus();
+    throw new Error("Mode 3 interval must be a whole number of seconds from 1 to 3600.");
+  }
+  return v;
+}
+
+// Rewrite the MODE3_INTERVAL line in the downloaded program.
+function applyMode3(src, secs) {
+  const re = /^MODE3_INTERVAL = .*$/m;
+  if (!re.test(src)) throw new Error("This version of firmware/main.py has no MODE3_INTERVAL setting.");
+  return src.replace(re, "MODE3_INTERVAL = " + (secs === null ? "None" : String(secs)));
+}
+
+function log(msg) { logEl.textContent += msg + "\n"; logEl.scrollTop = logEl.scrollHeight; }
+function status(msg, cls = "") { statusEl.textContent = msg; statusEl.className = cls; }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ------------------------------------------------------------ serial link
+class Link {
+  constructor(port) { this.port = port; this.buf = new Uint8Array(0); this.reading = false; }
+
+  async open() {
+    await this.port.open({ baudRate: 115200 });
+    // On the ESP32-C3 USB serial, RTS high with DTR low resets the chip.
+    // Drop RTS first, then DTR, so opening never triggers a reset.
+    try { await this.port.setSignals({ requestToSend: false }); } catch (e) {}
+    try { await this.port.setSignals({ dataTerminalReady: false }); } catch (e) {}
+    this.writer = this.port.writable.getWriter();
+    this.reader = this.port.readable.getReader();
+    this.reading = true;
+    this.readLoop = (async () => {
+      try {
+        while (this.reading) {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          if (value && value.length) {
+            const nb = new Uint8Array(this.buf.length + value.length);
+            nb.set(this.buf); nb.set(value, this.buf.length); this.buf = nb;
+          }
+        }
+      } catch (e) { /* port closed */ }
+    })();
+  }
+
+  async close() {
+    this.reading = false;
+    try { await this.reader.cancel(); } catch (e) {}
+    try { this.reader.releaseLock(); } catch (e) {}
+    try { await this.writer.abort(); } catch (e) {}
+    try { this.writer.releaseLock(); } catch (e) {}
+    try { await this.port.close(); } catch (e) {}
+  }
+
+  // Resolves false if the board doesn't accept the data in time.
+  async write(data, timeout = 3000) {
+    const bytes = typeof data === "string" ? enc.encode(data) : data;
+    const ok = await Promise.race([
+      this.writer.write(bytes).then(() => true),
+      sleep(timeout).then(() => false),
+    ]);
+    return ok;
+  }
+
+  text() { return dec.decode(this.buf); }
+  clear() { this.buf = new Uint8Array(0); }
+
+  indexOf(token) {
+    const t = enc.encode(token);
+    outer: for (let i = 0; i <= this.buf.length - t.length; i++) {
+      for (let j = 0; j < t.length; j++) if (this.buf[i + j] !== t[j]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+
+  async readUntil(token, timeout = 10000) {
+    const t0 = Date.now();
+    for (;;) {
+      const i = this.indexOf(token);
+      if (i >= 0) {
+        const end = i + enc.encode(token).length;
+        const out = this.buf.slice(0, end);
+        this.buf = this.buf.slice(end);
+        return dec.decode(out);
+      }
+      if (Date.now() - t0 > timeout) throw new Error("Timed out waiting for the board");
+      await sleep(10);
+    }
+  }
+
+  // Stop whatever is running and get to the >>> prompt.
+  async interrupt(ms) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (!(await this.write("\r\x03\x03", 400))) return false;
+      await sleep(120);
+      if (this.text().includes(">>>")) return true;
+    }
+    return false;
+  }
+
+  async resetViaUsb() {
+    await this.port.setSignals({ dataTerminalReady: false, requestToSend: true });
+    await sleep(120);
+    await this.port.setSignals({ requestToSend: false });
+  }
+
+  async enterRaw() {
+    await this.write("\r\x03\x03"); await sleep(250); this.clear();
+    await this.write("\x01");
+    await this.readUntil("raw REPL; CTRL-B to exit\r\n>", 5000);
+  }
+
+  async exec(code, timeout = 15000) {
+    const bytes = enc.encode(code);
+    for (let i = 0; i < bytes.length; i += 256) {
+      if (!(await this.write(bytes.slice(i, i + 256)))) throw new Error("Board stopped accepting data");
+      await sleep(5);
+    }
+    await this.write("\x04");
+    const ok = await this.readUntil("OK", 5000);
+    const out = await this.readUntil("\x04", timeout);
+    const err = await this.readUntil("\x04", timeout);
+    await this.readUntil(">", 5000);
+    const e = err.slice(0, -1).trim();
+    if (e) throw new Error("Board error: " + e);
+    return out.slice(0, -1);
+  }
+
+  async exitRaw() { await this.write("\x02"); }
+}
+
+// --------------------------------------------------------- board helpers
+const b64 = (bytes) => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function readFile(link, path) {
+  const out = await link.exec(
+    `import ubinascii\nf=open(${JSON.stringify(path)},'rb')\nwhile True:\n b=f.read(384)\n if not b: break\n print(ubinascii.b2a_base64(b).decode().strip())\nf.close()`, 30000);
+  const parts = out.split(/\s+/).filter(Boolean).map(unb64);
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const res = new Uint8Array(total); let o = 0;
+  for (const p of parts) { res.set(p, o); o += p.length; }
+  return res;
+}
+
+async function exists(link, path) {
+  const out = await link.exec(`import os\ntry:\n os.stat(${JSON.stringify(path)}); print(1)\nexcept OSError:\n print(0)`);
+  return out.trim() === "1";
+}
+
+async function writeFile(link, path, data, onProgress) {
+  const tmp = path + ".tmp";
+  await link.exec(`import ubinascii as B\nf=open(${JSON.stringify(tmp)},'wb')\nw=f.write`);
+  const CH = 768;
+  for (let i = 0; i < data.length; i += CH) {
+    await link.exec(`w(B.a2b_base64(${JSON.stringify(b64(data.slice(i, i + CH)))}))`);
+    onProgress && onProgress(Math.min(1, (i + CH) / data.length));
+  }
+  await link.exec("f.close()");
+  const back = await readFile(link, tmp);
+  if (back.length !== data.length || back.some((v, i) => v !== data[i])) throw new Error("Verification failed for " + path);
+  await link.exec(`import os\ntry:\n os.remove(${JSON.stringify(path)})\nexcept OSError:\n pass\nos.rename(${JSON.stringify(tmp)},${JSON.stringify(path)})`);
+}
+
+async function connect() {
+  const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: ESPRESSIF_VID }] });
+  let link = new Link(port);
+  await link.open();
+  status("Connecting…", "warn");
+  log("Port open. Stopping the running program…");
+  if (await link.interrupt(3000)) { log("Got the MicroPython prompt."); return link; }
+
+  log("No answer. Restarting the board over USB and trying again…");
+  try { await link.resetViaUsb(); } catch (e) {}
+  if (await link.interrupt(6000)) { log("Got the MicroPython prompt."); return link; }
+
+  // Last chance: let the user press RESET. The port may disappear and come back.
+  status("Press the RESET button on the board now (not KEY)…", "warn");
+  log("Waiting up to 30 s for a RESET press…");
+  const t0 = Date.now();
+  while (Date.now() - t0 < 30000) {
+    if (await link.interrupt(1500)) { log("Got the MicroPython prompt."); return link; }
+    if (!port.readable) {           // port dropped during reset: reopen it
+      await link.close(); await sleep(300);
+      link = new Link(port);
+      try { await link.open(); } catch (e) { await sleep(300); }
+    }
+  }
+  await link.close();
+  throw new Error("Couldn't reach the MicroPython prompt. Unplug the board, plug it back in and try again.");
+}
+
+async function run(task) {
+  const btns = [$("flash"), $("restore")];
+  btns.forEach((b) => (b.disabled = true));
+  logEl.textContent = ""; prog.hidden = true;
+  let link = null;
+  try {
+    link = await connect();
+    await link.enterRaw();
+    await task(link);
+  } catch (e) {
+    if (e && e.name === "NotFoundError") status("No port selected.", "warn");
+    else { status(e.message || String(e), "err"); log("ERROR: " + (e.message || e)); }
+  } finally {
+    if (link) await link.close();
+    btns.forEach((b) => (b.disabled = false));
+  }
+}
+
+async function finish(link, msg) {
+  await link.exitRaw(); await sleep(150);
+  link.clear();
+  await link.write("\x04");                      // soft reset -> boot.py + main.py
+  await sleep(2500);
+  const out = link.text().replace(/\x04/g, "").trim();
+  if (out) log(out);
+  status(msg, "ok");
+}
+
+$("flash").addEventListener("click", () => {
+  let secs;
+  try { secs = mode3Setting(); } catch (e) { status(e.message, "err"); return; }
+  run(async (link) => {
+  status("Downloading program…", "warn");
+  const resp = await fetch(FIRMWARE_URL, { cache: "no-store" });
+  if (!resp.ok) throw new Error("Couldn't download " + FIRMWARE_URL);
+  const firmware = enc.encode(applyMode3(await resp.text(), secs));
+  log(`Program: ${firmware.length} bytes, mode 3 = ${secs === null ? "continuous spin" : "jiggle every " + secs + " s"}`);
+
+  const info = await link.exec("import os\nprint(os.uname().release)\nprint(os.listdir('/'))");
+  log("Board: MicroPython " + info.trim().replace(/\r?\n/, ", files: "));
+
+  const hasBoot = await exists(link, "/boot.py");
+  const bootSrc = hasBoot ? await readFile(link, "/boot.py") : new Uint8Array(0);
+
+  // Stock CyberBrick firmware starts its RC app from boot.py, so main.py would never run.
+  if (dec.decode(bootSrc).includes("rc_main")) {
+    log("Stock CyberBrick app found in boot.py.");
+    if (!(await exists(link, "/boot_stock.py"))) {
+      await writeFile(link, "/boot_stock.py", bootSrc);
+      log("Saved the original as boot_stock.py on the board (used by “Restore stock app”).");
+    }
+    await writeFile(link, "/boot.py", enc.encode("# boot.py -- run on boot-up\n"));
+    log("boot.py now hands off to main.py.");
+  }
+
+  status("Writing program…", "warn");
+  prog.hidden = false; prog.value = 0;
+  await writeFile(link, "/main.py", firmware, (f) => (prog.value = f * 100));
+  prog.value = 100;
+  log("main.py written and verified.");
+  await finish(link, "Done! The jiggler is running. Press the side button to change mode.");
+  });
+});
+
+$("restore").addEventListener("click", () => run(async (link) => {
+  if (!(await exists(link, "/boot_stock.py"))) {
+    throw new Error("No boot_stock.py on this board, so there is nothing to restore. (Boards that never ran the stock app don't have one.)");
+  }
+  const stock = await readFile(link, "/boot_stock.py");
+  await writeFile(link, "/boot.py", stock);
+  await link.exec("import os\nfor f in ('main.py','jiggler_mode.txt'):\n try: os.remove(f)\n except OSError: pass");
+  log("Original boot.py restored; jiggler removed.");
+  await finish(link, "Stock app restored.");
+}));
+</script>
+</body>
+</html>
