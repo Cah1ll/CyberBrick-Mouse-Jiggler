@@ -12,9 +12,9 @@ Install it from Chrome or Edge in about a minute. You don't need to install any 
 
 | Mode | LED | What it does |
 |:----:|:---:|--------------|
-| 1 | 🟢 green, 1 blink | Jiggles every **30 s** |
-| 2 | 🔵 blue, 2 blinks | Jiggles every **5 s** |
-| 3 | 🟣 purple, 3 blinks | **Custom.** Jiggles every **15 s** by default. You pick any interval, or a slow **continuous spin**, on the flasher page before you flash. |
+| 1 | 🟢 green, 1 blink | Jiggles every **5 s** |
+| 2 | 🟡 yellow, 2 blinks | Jiggles every **30 s** |
+| 3 | 🔵 blue, 3 blinks | **Custom.** Jiggles every **15 s** by default. You pick any interval, or a slow **continuous spin**, on the flasher page before you flash. |
 
 - Press the side button to go to the next mode.
 - The LED blinks the mode number, then stays dimly lit in the mode colour.

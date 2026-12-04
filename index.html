@@ -28,7 +28,7 @@
   .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; vertical-align: -2px; margin-right: 6px; }
   .mode b { display: block; }
   .mode span { color: var(--muted); font-size: .9em; }
-  .mode.custom { border-color: #6b3f8a; }
+  .mode.custom { border-color: #2f4f8a; }
   .mode small { color: var(--muted); font-weight: 400; }
   .mode label { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: .9em; margin: 6px 0; }
   .mode label.interval { color: var(--text); }
@@ -39,7 +39,7 @@
   }
   .mode input[type=number]:disabled { opacity: .4; }
   .mode input[type=number].bad { border-color: var(--err); }
-  .mode input[type=checkbox] { accent-color: #c25cff; }
+  .mode input[type=checkbox] { accent-color: #4f8cff; }
   .hint { color: var(--muted); font-size: .9em; margin: 12px 0 0; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   button {
@@ -77,13 +77,13 @@
     <h2>What it does</h2>
     <p>The motor nudges the mouse a tiny distance forward and back so your computer stays awake. Press the side button to change mode. The board remembers your mode when you switch it off.</p>
     <div class="modes">
-      <div class="mode"><b><i class="dot" style="background:#3ccf7a"></i>Mode 1</b><span>Jiggle every 30 s<br>green, 1 blink</span></div>
-      <div class="mode"><b><i class="dot" style="background:#4f8cff"></i>Mode 2</b><span>Jiggle every 5 s<br>blue, 2 blinks</span></div>
-      <div class="mode custom"><b><i class="dot" style="background:#c25cff"></i>Mode 3 <small>(custom)</small></b>
+      <div class="mode"><b><i class="dot" style="background:#3ccf7a"></i>Mode 1</b><span>Jiggle every 5 s<br>green, 1 blink</span></div>
+      <div class="mode"><b><i class="dot" style="background:#f2d14b"></i>Mode 2</b><span>Jiggle every 30 s<br>yellow, 2 blinks</span></div>
+      <div class="mode custom"><b><i class="dot" style="background:#4f8cff"></i>Mode 3 <small>(custom)</small></b>
         <label class="interval">Jiggle every
           <input type="number" id="m3secs" min="1" max="3600" step="1" value="15" inputmode="numeric"> s</label>
         <label class="cont"><input type="checkbox" id="m3cont"> Continuous</label>
-        <span>purple, 3 blinks</span>
+        <span>blue, 3 blinks</span>
       </div>
     </div>
     <p class="hint">Mode 3 is set when you flash: pick how often it jiggles (1–3600 s), or tick <b>Continuous</b> for a slow non-stop spin.</p>

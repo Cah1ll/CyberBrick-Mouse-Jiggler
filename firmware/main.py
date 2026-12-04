@@ -33,16 +33,16 @@ SPIN_SPEED = 16000       # motor power for continuous spin mode
 LED_BRIGHTNESS = 40      # 0-255
 MODE_FILE = "jiggler_mode.txt"
 
-# Mode 3 (purple) is customisable: seconds between jiggles, or None for a
+# Mode 3 (blue) is customisable: seconds between jiggles, or None for a
 # slow continuous spin. The web flasher rewrites this line.
 MODE3_INTERVAL = 15
 
 # (name, seconds between jiggles or None for continuous spin, LED colour)
 MODES = (
-    ("every 30 s", 30, (0, 1, 0)),     # green
-    ("every 5 s", 5, (0, 0, 1)),       # blue
+    ("every 5 s", 5, (0, 1, 0)),       # green
+    ("every 30 s", 30, (1, 1, 0)),     # yellow
     ("every %d s" % MODE3_INTERVAL if MODE3_INTERVAL else "slow spin",
-     MODE3_INTERVAL, (1, 0, 1)),       # purple
+     MODE3_INTERVAL, (0, 0, 1)),       # blue
 )
 
 # ---------------------------------------------------------------- hardware

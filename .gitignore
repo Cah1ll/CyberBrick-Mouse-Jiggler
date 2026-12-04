@@ -11,3 +11,6 @@ __pycache__/
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# 3D print files: not published for now
+STLs/
