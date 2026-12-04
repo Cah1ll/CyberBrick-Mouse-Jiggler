@@ -19,6 +19,7 @@ Install it from Chrome or Edge in about a minute. You don't need to install any 
 - Press the side button to go to the next mode.
 - The LED blinks the mode number, then stays dimly lit in the mode colour.
 - It flashes brightly each time it jiggles.
+- After 30 s without a button press, the LED drops to a faint glow and stops flashing. Press the button, or switch the board off and on, to bring it back.
 - The board remembers the last mode when it's switched off.
 
 ## What you need
@@ -70,6 +71,7 @@ The settings are at the top of [`firmware/main.py`](firmware/main.py):
 | `MODE3_INTERVAL` | Mode 3 interval in seconds, or `None` for continuous spin. The flasher sets this one for you. |
 | `SPIN_SPEED` | Motor power for continuous spin |
 | `MODES` | Intervals and colours for every mode |
+| `LED_DIM_AFTER_S` / `LED_DIM_LEVEL` | When the LED goes dim, and how faint it gets |
 
 If you've forked the repo, edit the file and push. Your Pages site will flash your version.
 

@@ -30,7 +30,10 @@ NUDGE_MS = 150           # how long each nudge drives the motor
 NUDGE_GAP_MS = 400       # pause between the forward and back nudge
 SPIN_SPEED = 16000       # motor power for continuous spin mode
 
-LED_BRIGHTNESS = 40      # 0-255
+LED_BRIGHTNESS = 40      # 0-255; mode blinks and the flash while jiggling
+LED_ON_LEVEL = 6         # steady glow after a button press or boot
+LED_DIM_LEVEL = 1        # steady glow once idle (lowest visible setting)
+LED_DIM_AFTER_S = 30     # go dim this long after the last press or boot
 MODE_FILE = "jiggler_mode.txt"
 
 # Mode 3 (blue) is customisable: seconds between jiggles, or None for a
@@ -98,7 +101,7 @@ def show_mode(m):
         time.sleep_ms(150)
         set_led(colour, 0)
         time.sleep_ms(150)
-    set_led(colour, 6)
+    set_led(colour, LED_ON_LEVEL)
     print("mode", m + 1, "-", MODES[m][0])
 
 
@@ -123,6 +126,8 @@ def main():
     steps = None          # active jiggle sequence (iterator) or None
     step_end = 0
     next_jiggle = time.ticks_add(time.ticks_ms(), 1000)
+    awake_at = time.ticks_ms()    # last button press or boot
+    dimmed = False                # True once the LED has gone dim
 
     while True:
         now = time.ticks_ms()
@@ -140,6 +145,15 @@ def main():
                 show_mode(mode)
                 now = time.ticks_ms()
                 next_jiggle = time.ticks_add(now, 1000)
+                awake_at = now
+                dimmed = False
+
+        # --- LED: drop to a faint glow after a while without a press
+        if not dimmed and steps is None and \
+                time.ticks_diff(now, awake_at) >= LED_DIM_AFTER_S * 1000:
+            dimmed = True
+            set_led(MODES[mode][2], LED_DIM_LEVEL)
+            print("LED dimmed")
 
         interval = MODES[mode][1]
 
@@ -159,9 +173,11 @@ def main():
                 except StopIteration:
                     motor(0)
                     steps = None
-                    set_led(MODES[mode][2], 6)
+                    if not dimmed:
+                        set_led(MODES[mode][2], LED_ON_LEVEL)
         elif time.ticks_diff(now, next_jiggle) >= 0:
-            set_led(MODES[mode][2], LED_BRIGHTNESS)   # brief flash while moving
+            if not dimmed:                            # brief flash while moving
+                set_led(MODES[mode][2], LED_BRIGHTNESS)
             steps = iter(JIGGLE)
             step_end = now
             next_jiggle = time.ticks_add(now, interval * 1000)
