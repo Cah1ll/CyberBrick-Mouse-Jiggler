@@ -30,8 +30,8 @@ Open **Advanced settings** on the flasher page for these:
 
 | Setting | Options | Default |
 |---------|---------|---------|
-| Jiggle size | Small · Medium · Large. Go bigger if a heavy mouse or grippy pad barely moves. | Medium |
-| Spin speed | Slow · Medium. Only used when mode 3 is set to continuous spin. | Slow |
+| Jiggle size | Small · Medium · Large. How far each nudge travels. | Medium |
+| Motor speed | Slow · Medium · Fast. How fast the motor turns, for jiggles and continuous spin. Faster also pushes harder, for a heavy mouse or grippy pad. | Medium |
 | Idle LED | Dim after 30 s · Dim after 5 s · Never dim · Off after 5 s | Dim after 30 s |
 
 ## What you need

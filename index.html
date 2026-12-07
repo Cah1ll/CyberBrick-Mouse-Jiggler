@@ -313,15 +313,16 @@
                 <label><input type="radio" name="size" value="medium" checked><span>Medium</span></label>
                 <label><input type="radio" name="size" value="large"><span>Large</span></label>
               </div>
-              <p class="opt-help">Go bigger if a heavy mouse or grippy pad barely moves.</p>
+              <p class="opt-help">How far each nudge travels. Go bigger if the mouse barely moves.</p>
             </fieldset>
-            <fieldset class="opt-row" id="spinRow" disabled>
-              <legend>Spin speed</legend>
+            <fieldset class="opt-row">
+              <legend>Motor speed</legend>
               <div class="seg">
-                <label><input type="radio" name="spin" value="slow" checked><span>Slow</span></label>
-                <label><input type="radio" name="spin" value="medium"><span>Medium</span></label>
+                <label><input type="radio" name="speed" value="slow"><span>Slow</span></label>
+                <label><input type="radio" name="speed" value="medium" checked><span>Medium</span></label>
+                <label><input type="radio" name="speed" value="fast"><span>Fast</span></label>
               </div>
-              <p class="opt-help">Used when mode 3 is set to Continuous spin.</p>
+              <p class="opt-help">How fast the motor turns, for jiggles and continuous spin. Faster also pushes harder, which helps with a heavy mouse or grippy pad.</p>
             </fieldset>
             <fieldset class="opt-row">
               <legend>Idle LED</legend>
@@ -432,19 +433,18 @@ for (const el of secsInputs) {
   el.addEventListener("input", () => { el.classList.remove("bad"); fitSecs(el); });
   fitSecs(el);
 }
-const syncSpin = () => {
-  m3secs.disabled = m3cont.checked; m3secs.classList.remove("bad");
-  $("spinRow").disabled = !m3cont.checked;
-};
-m3cont.addEventListener("change", syncSpin); syncSpin();
+const syncCont = () => { m3secs.disabled = m3cont.checked; m3secs.classList.remove("bad"); };
+m3cont.addEventListener("change", syncCont); syncCont();
 
 // Presets: each maps to firmware settings.
-const SIZE = {
-  small:  { NUDGE_SPEED: 20000, NUDGE_MS: 90 },
-  medium: { NUDGE_SPEED: 20000, NUDGE_MS: 150 },
-  large:  { NUDGE_SPEED: 26000, NUDGE_MS: 220 },
+// Size = how long each nudge drives the motor. Speed = motor power, for
+// nudges and (a little lower, since it never stops) continuous spin.
+const SIZE = { small: { NUDGE_MS: 90 }, medium: { NUDGE_MS: 150 }, large: { NUDGE_MS: 220 } };
+const SPEED = {
+  slow:   { NUDGE_SPEED: 16000, SPIN_SPEED: 13000 },
+  medium: { NUDGE_SPEED: 20000, SPIN_SPEED: 16000 },
+  fast:   { NUDGE_SPEED: 26000, SPIN_SPEED: 24000 },
 };
-const SPIN = { slow: { SPIN_SPEED: 16000 }, medium: { SPIN_SPEED: 24000 } };
 const LED = {
   dim30: { LED_DIM_AFTER_S: 30, LED_DIM_LEVEL: 1 },
   dim5:  { LED_DIM_AFTER_S: 5,  LED_DIM_LEVEL: 1 },
@@ -470,7 +470,7 @@ function pageSettings() {
     MODE2_INTERVAL: readSecs($("m2secs"), "Mode 2"),
     MODE3_INTERVAL: m3cont.checked ? "None" : readSecs(m3secs, "Mode 3"),
     ...SIZE[picked("size")],
-    ...SPIN[picked("spin")],
+    ...SPEED[picked("speed")],
     ...LED[picked("led")],
   };
 }
@@ -478,7 +478,7 @@ function pageSettings() {
 function describe(s) {
   const iv = (v) => (v === "None" ? "continuous spin" : v + " s");
   return `modes ${iv(s.MODE1_INTERVAL)} / ${iv(s.MODE2_INTERVAL)} / ${iv(s.MODE3_INTERVAL)}, ` +
-    `jiggle ${picked("size")}, ` + (s.MODE3_INTERVAL === "None" ? `spin ${picked("spin")}, ` : "") +
+    `jiggle ${picked("size")}, speed ${picked("speed")}, ` +
     `LED ${$("adv").querySelector("input[name=led]:checked + span").textContent.toLowerCase()}`;
 }
 
