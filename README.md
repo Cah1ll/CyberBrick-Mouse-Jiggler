@@ -14,13 +14,25 @@ Install it from Chrome or Edge in about a minute. You don't need to install any 
 |:----:|:---:|--------------|
 | 1 | 🟢 green, 1 blink | Jiggles every **5 s** |
 | 2 | 🟡 yellow, 2 blinks | Jiggles every **30 s** |
-| 3 | 🔵 blue, 3 blinks | **Custom.** Jiggles every **15 s** by default. You pick any interval, or a slow **continuous spin**, on the flasher page before you flash. |
+| 3 | 🔵 blue, 3 blinks | Jiggles every **15 s**, or a slow **continuous spin** |
+
+These are the defaults. You can change all three intervals (1–3600 s) on the flasher page before you flash.
 
 - Press the side button to go to the next mode.
 - The LED blinks the mode number, then stays dimly lit in the mode colour.
 - It flashes brightly each time it jiggles.
 - After 30 s without a button press, the LED drops to a faint glow and stops flashing. Press the button, or switch the board off and on, to bring it back.
 - The board remembers the last mode when it's switched off.
+
+## Flasher settings
+
+Open **Advanced settings** on the flasher page for these:
+
+| Setting | Options | Default |
+|---------|---------|---------|
+| Jiggle size | Small · Medium · Large. Go bigger if a heavy mouse or grippy pad barely moves. | Medium |
+| Spin speed | Slow · Medium. Only used when mode 3 is set to continuous spin. | Slow |
+| Idle LED | Dim after 30 s · Dim after 5 s · Never dim · Off after 5 s | Dim after 30 s |
 
 ## What you need
 
@@ -45,7 +57,7 @@ All of these are official CyberBrick parts:
 1. Plug the board into your computer with a USB-C data cable.
 2. Close anything else that might be using the board, such as Thonny, the CyberBrick app or another flasher tab.
 3. Open the **[web flasher](https://cah1ll.github.io/CyberBrick-Mouse-Jiggler/)** in **Chrome** or **Edge** on a desktop computer.
-4. Optionally, set mode 3's interval or tick **Continuous**.
+4. Optionally, change the mode intervals or the **Advanced settings**.
 5. Click **Connect & Flash** and choose the board's port. It's called *USB JTAG/serial debug unit*, or *USB Serial Device* on Windows.
 
 When the page says **Done**, unplug the board and switch it on.
@@ -61,17 +73,17 @@ When the page says **Done**, unplug the board and switch it on.
 
 ## Tuning
 
-The settings are at the top of [`firmware/main.py`](firmware/main.py):
+The settings are at the top of [`firmware/main.py`](firmware/main.py). The flasher overwrites the ones marked ✦ with the choices on the page, so change those on the page instead.
 
 | Setting | What it changes |
 |---------|-----------------|
-| `NUDGE_SPEED` | How hard each nudge drives the motor (0–65535) |
-| `NUDGE_MS` | How long each nudge lasts |
+| `MODE1_INTERVAL` / `MODE2_INTERVAL` / `MODE3_INTERVAL` ✦ | Seconds between jiggles. Mode 3 can be `None` for continuous spin. |
+| `NUDGE_SPEED` / `NUDGE_MS` ✦ | How hard (0–65535) and how long each nudge drives the motor |
+| `SPIN_SPEED` ✦ | Motor power for continuous spin |
+| `LED_DIM_AFTER_S` / `LED_DIM_LEVEL` ✦ | When the LED goes dim (`None` = never), and how faint it gets (0 = off) |
 | `NUDGE_GAP_MS` | Pause between the forward and back nudge |
-| `MODE3_INTERVAL` | Mode 3 interval in seconds, or `None` for continuous spin. The flasher sets this one for you. |
-| `SPIN_SPEED` | Motor power for continuous spin |
-| `MODES` | Intervals and colours for every mode |
-| `LED_DIM_AFTER_S` / `LED_DIM_LEVEL` | When the LED goes dim, and how faint it gets |
+| `LED_BRIGHTNESS` / `LED_ON_LEVEL` | Brightness of the mode blinks and the steady glow |
+| `MODES` | LED colour for each mode |
 
 If you've forked the repo, edit the file and push. Your Pages site will flash your version.
 

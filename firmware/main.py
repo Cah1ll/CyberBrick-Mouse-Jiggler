@@ -25,27 +25,42 @@ BUTTON_PIN = 21
 LED_PIN = 8
 
 PWM_FREQ = 1000          # Hz
-NUDGE_SPEED = 20000      # 0-65535; motor power for a jiggle nudge
-NUDGE_MS = 150           # how long each nudge drives the motor
 NUDGE_GAP_MS = 400       # pause between the forward and back nudge
-SPIN_SPEED = 16000       # motor power for continuous spin mode
-
 LED_BRIGHTNESS = 40      # 0-255; mode blinks and the flash while jiggling
 LED_ON_LEVEL = 6         # steady glow after a button press or boot
-LED_DIM_LEVEL = 1        # steady glow once idle (lowest visible setting)
-LED_DIM_AFTER_S = 30     # go dim this long after the last press or boot
 MODE_FILE = "jiggler_mode.txt"
 
-# Mode 3 (blue) is customisable: seconds between jiggles, or None for a
-# slow continuous spin. The web flasher rewrites this line.
+# --- The web flasher rewrites the lines below with the choices made on the
+# --- page. Keep each one as "NAME = value" on a single line.
+
+# Seconds between jiggles for each mode. Mode 3 may be None for a slow
+# continuous spin instead.
+MODE1_INTERVAL = 5
+MODE2_INTERVAL = 30
 MODE3_INTERVAL = 15
+
+# Jiggle size: motor power (0-65535) and how long each nudge drives it.
+NUDGE_SPEED = 20000
+NUDGE_MS = 150
+
+# Motor power when mode 3 is set to continuous spin (0-65535).
+SPIN_SPEED = 16000
+
+# LED once idle: seconds after the last press or boot before it changes
+# (None = never), and the idle brightness (1 = faint glow, 0 = off).
+LED_DIM_AFTER_S = 30
+LED_DIM_LEVEL = 1
+
+
+def _name(s):
+    return "every %d s" % s if s else "slow spin"
+
 
 # (name, seconds between jiggles or None for continuous spin, LED colour)
 MODES = (
-    ("every 5 s", 5, (0, 1, 0)),       # green
-    ("every 30 s", 30, (1, 1, 0)),     # yellow
-    ("every %d s" % MODE3_INTERVAL if MODE3_INTERVAL else "slow spin",
-     MODE3_INTERVAL, (0, 0, 1)),       # blue
+    (_name(MODE1_INTERVAL), MODE1_INTERVAL, (0, 1, 0)),   # green
+    (_name(MODE2_INTERVAL), MODE2_INTERVAL, (1, 1, 0)),   # yellow
+    (_name(MODE3_INTERVAL), MODE3_INTERVAL, (0, 0, 1)),   # blue
 )
 
 # ---------------------------------------------------------------- hardware
@@ -149,7 +164,7 @@ def main():
                 dimmed = False
 
         # --- LED: drop to a faint glow after a while without a press
-        if not dimmed and steps is None and \
+        if not dimmed and steps is None and LED_DIM_AFTER_S is not None and \
                 time.ticks_diff(now, awake_at) >= LED_DIM_AFTER_S * 1000:
             dimmed = True
             set_led(MODES[mode][2], LED_DIM_LEVEL)

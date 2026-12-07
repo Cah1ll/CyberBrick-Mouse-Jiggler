@@ -105,7 +105,6 @@
   .mode-desc code { font: 400 12px/1 var(--mono); color: var(--ink-3); }
 
   /* custom mode controls */
-  .mode.custom { background: var(--paper-2); }
   .field { display: flex; align-items: baseline; gap: 8px; }
   .field input[type=number] {
     width: 2.4ch; min-width: 0; padding: 0 0 2px; border: 0; border-bottom: 2px solid var(--ink);
@@ -128,6 +127,34 @@
   .toggle input:focus-visible + .track { outline: 2px solid var(--signal); outline-offset: 2px; }
 
   .fine { margin: 14px 0 0; font-size: .88rem; color: var(--ink-3); }
+
+  /* advanced settings */
+  .adv { margin-top: 22px; border-top: 1px solid var(--ink); }
+  .adv summary {
+    list-style: none; cursor: pointer; padding: 14px 0; display: flex; justify-content: space-between; align-items: center;
+    font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  .adv summary::-webkit-details-marker { display: none; }
+  .adv summary::after { content: "+"; font-size: 18px; line-height: 1; transition: transform .2s; }
+  .adv[open] summary::after { transform: rotate(45deg); }
+  .adv summary:hover { color: var(--signal); }
+  .adv summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .adv-body { display: grid; gap: 0; padding-bottom: 6px; }
+  .opt-row { border: 0; margin: 0; padding: 16px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 150px 1fr; gap: 6px 20px; align-items: center; min-width: 0; }
+  .opt-row legend { float: left; padding: 0; font-weight: 650; font-size: .95rem; }
+  .opt-row:disabled { opacity: .4; }
+  .opt-help { grid-column: 2; margin: 0; font-size: .85rem; color: var(--ink-3); }
+  .seg {
+    display: inline-grid; grid-auto-flow: column; gap: 1px; width: max-content; max-width: 100%;
+    background: var(--ink); border: 1px solid var(--ink); border-radius: 3px; overflow: hidden;
+  }
+  .seg label { position: relative; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+  .seg span { display: block; height: 100%; padding: 8px 14px; font-size: .88rem; text-align: center; color: var(--ink-2); background: #fbfaf6; transition: background .15s, color .15s; white-space: nowrap; }
+  .seg label:hover span { background: var(--paper-2); }
+  .seg input:checked + span { background: var(--ink); color: var(--paper); }
+  .seg input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: -4px; }
+  .opt-row:disabled .seg label { cursor: not-allowed; }
 
   /* ---------- wiring */
   .wiring { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center; }
@@ -209,6 +236,9 @@
     .mode { min-height: 0; }
     .mode + .mode { border-left: 0; border-top: 1px solid var(--ink); }
     .console-body { padding: 22px 18px; }
+    .opt-row { grid-template-columns: 1fr; }
+    .seg:has(label:nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; width: 100%; }
+    .opt-help { grid-column: 1; }
   }
   @media (prefers-reduced-motion: reduce) { .nudge svg { animation: none; } * { transition: none !important; } }
 </style>
@@ -250,24 +280,61 @@
         <div class="modes">
           <div class="mode" style="--c: var(--led-green)">
             <div class="mode-top"><span class="mode-id">Mode 1</span><i class="led"></i></div>
-            <div class="mode-val">5<small>s</small></div>
-            <div class="mode-desc">Jiggles every 5 seconds.<br><code>green · 1 blink</code></div>
+            <label class="field" for="m1secs">
+              <input type="number" class="secs" id="m1secs" min="1" max="3600" step="1" value="5" inputmode="numeric" aria-label="Mode 1 seconds between jiggles"><small>s</small>
+            </label>
+            <div class="mode-desc"><code>green · 1 blink</code></div>
           </div>
           <div class="mode" style="--c: var(--led-yellow)">
             <div class="mode-top"><span class="mode-id">Mode 2</span><i class="led"></i></div>
-            <div class="mode-val">30<small>s</small></div>
-            <div class="mode-desc">Jiggles every 30 seconds.<br><code>yellow · 2 blinks</code></div>
+            <label class="field" for="m2secs">
+              <input type="number" class="secs" id="m2secs" min="1" max="3600" step="1" value="30" inputmode="numeric" aria-label="Mode 2 seconds between jiggles"><small>s</small>
+            </label>
+            <div class="mode-desc"><code>yellow · 2 blinks</code></div>
           </div>
-          <div class="mode custom" style="--c: var(--led-blue)">
-            <div class="mode-top"><span class="mode-id">Mode 3 · Custom</span><i class="led"></i></div>
+          <div class="mode" style="--c: var(--led-blue)">
+            <div class="mode-top"><span class="mode-id">Mode 3</span><i class="led"></i></div>
             <label class="field" for="m3secs">
-              <input type="number" id="m3secs" min="1" max="3600" step="1" value="15" inputmode="numeric" aria-label="Mode 3 seconds between jiggles"><small>s</small>
+              <input type="number" class="secs" id="m3secs" min="1" max="3600" step="1" value="15" inputmode="numeric" aria-label="Mode 3 seconds between jiggles"><small>s</small>
             </label>
             <label class="toggle"><input type="checkbox" id="m3cont"><span class="track"></span>Continuous spin</label>
             <div class="mode-desc"><code>blue · 3 blinks</code></div>
           </div>
         </div>
-        <p class="fine">Mode 3 is set when you flash: 1–3600 seconds between jiggles, or a slow non‑stop spin. After 30 s without a button press the LED fades to a faint glow.</p>
+        <p class="fine">Tap a number to change how often that mode jiggles (1–3600 s). Mode 3 can spin non‑stop instead. Everything here is written to the board when you flash.</p>
+
+        <details class="adv" id="adv">
+          <summary>Advanced settings</summary>
+          <div class="adv-body">
+            <fieldset class="opt-row">
+              <legend>Jiggle size</legend>
+              <div class="seg">
+                <label><input type="radio" name="size" value="small"><span>Small</span></label>
+                <label><input type="radio" name="size" value="medium" checked><span>Medium</span></label>
+                <label><input type="radio" name="size" value="large"><span>Large</span></label>
+              </div>
+              <p class="opt-help">Go bigger if a heavy mouse or grippy pad barely moves.</p>
+            </fieldset>
+            <fieldset class="opt-row" id="spinRow" disabled>
+              <legend>Spin speed</legend>
+              <div class="seg">
+                <label><input type="radio" name="spin" value="slow" checked><span>Slow</span></label>
+                <label><input type="radio" name="spin" value="medium"><span>Medium</span></label>
+              </div>
+              <p class="opt-help">Used when mode 3 is set to Continuous spin.</p>
+            </fieldset>
+            <fieldset class="opt-row">
+              <legend>Idle LED</legend>
+              <div class="seg">
+                <label><input type="radio" name="led" value="dim30" checked><span>Dim after 30 s</span></label>
+                <label><input type="radio" name="led" value="dim5"><span>Dim after 5 s</span></label>
+                <label><input type="radio" name="led" value="never"><span>Never dim</span></label>
+                <label><input type="radio" name="led" value="off"><span>Off after 5 s</span></label>
+              </div>
+              <p class="opt-help">The LED always lights up again when you press the button.</p>
+            </fieldset>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -355,30 +422,74 @@ if (!("serial" in navigator)) {
   $("flash").disabled = true; $("restore").disabled = true;
 }
 
-// ------------------------------------------------------ mode 3 settings
-const m3secs = $("m3secs"), m3cont = $("m3cont");
-m3cont.addEventListener("change", () => { m3secs.disabled = m3cont.checked; m3secs.classList.remove("bad"); });
-m3secs.addEventListener("input", () => m3secs.classList.remove("bad"));
-// Size the seconds box to its digits so the "s" sits right after the number.
-const fitSecs = () => (m3secs.style.width = Math.max(1, m3secs.value.length) + 0.4 + "ch");
-m3secs.addEventListener("input", fitSecs); fitSecs();
+// ------------------------------------------------------------ settings
+const m3cont = $("m3cont"), m3secs = $("m3secs");
+const secsInputs = [...document.querySelectorAll("input.secs")];
 
-// Returns seconds (integer) or null for continuous spin. Throws on bad input.
-function mode3Setting() {
-  if (m3cont.checked) return null;
-  const v = Number(m3secs.value);
+// Size each seconds box to its digits so the "s" sits right after the number.
+const fitSecs = (el) => (el.style.width = Math.max(1, el.value.length) * 0.92 + 0.15 + "ch");
+for (const el of secsInputs) {
+  el.addEventListener("input", () => { el.classList.remove("bad"); fitSecs(el); });
+  fitSecs(el);
+}
+const syncSpin = () => {
+  m3secs.disabled = m3cont.checked; m3secs.classList.remove("bad");
+  $("spinRow").disabled = !m3cont.checked;
+};
+m3cont.addEventListener("change", syncSpin); syncSpin();
+
+// Presets: each maps to firmware settings.
+const SIZE = {
+  small:  { NUDGE_SPEED: 20000, NUDGE_MS: 90 },
+  medium: { NUDGE_SPEED: 20000, NUDGE_MS: 150 },
+  large:  { NUDGE_SPEED: 26000, NUDGE_MS: 220 },
+};
+const SPIN = { slow: { SPIN_SPEED: 16000 }, medium: { SPIN_SPEED: 24000 } };
+const LED = {
+  dim30: { LED_DIM_AFTER_S: 30, LED_DIM_LEVEL: 1 },
+  dim5:  { LED_DIM_AFTER_S: 5,  LED_DIM_LEVEL: 1 },
+  never: { LED_DIM_AFTER_S: "None", LED_DIM_LEVEL: 1 },
+  off:   { LED_DIM_AFTER_S: 5,  LED_DIM_LEVEL: 0 },
+};
+const picked = (name) => document.querySelector(`input[name=${name}]:checked`).value;
+
+function readSecs(el, label) {
+  const v = Number(el.value);
   if (!Number.isInteger(v) || v < 1 || v > 3600) {
-    m3secs.classList.add("bad"); m3secs.focus();
-    throw new Error("Mode 3 interval must be a whole number of seconds from 1 to 3600.");
+    el.classList.add("bad"); el.focus();
+    throw new Error(label + " interval must be a whole number of seconds from 1 to 3600.");
   }
   return v;
 }
 
-// Rewrite the MODE3_INTERVAL line in the downloaded program.
-function applyMode3(src, secs) {
-  const re = /^MODE3_INTERVAL = .*$/m;
-  if (!re.test(src)) throw new Error("This version of firmware/main.py has no MODE3_INTERVAL setting.");
-  return src.replace(re, "MODE3_INTERVAL = " + (secs === null ? "None" : String(secs)));
+// Everything chosen on the page, as firmware "NAME = value" settings.
+// Throws (and highlights the field) on bad input.
+function pageSettings() {
+  return {
+    MODE1_INTERVAL: readSecs($("m1secs"), "Mode 1"),
+    MODE2_INTERVAL: readSecs($("m2secs"), "Mode 2"),
+    MODE3_INTERVAL: m3cont.checked ? "None" : readSecs(m3secs, "Mode 3"),
+    ...SIZE[picked("size")],
+    ...SPIN[picked("spin")],
+    ...LED[picked("led")],
+  };
+}
+
+function describe(s) {
+  const iv = (v) => (v === "None" ? "continuous spin" : v + " s");
+  return `modes ${iv(s.MODE1_INTERVAL)} / ${iv(s.MODE2_INTERVAL)} / ${iv(s.MODE3_INTERVAL)}, ` +
+    `jiggle ${picked("size")}, ` + (s.MODE3_INTERVAL === "None" ? `spin ${picked("spin")}, ` : "") +
+    `LED ${$("adv").querySelector("input[name=led]:checked + span").textContent.toLowerCase()}`;
+}
+
+// Rewrite each "NAME = value" line in the downloaded program.
+function applySettings(src, settings) {
+  for (const [name, value] of Object.entries(settings)) {
+    const re = new RegExp(`^${name} = .*$`, "m");
+    if (!re.test(src)) throw new Error(`This version of firmware/main.py has no ${name} setting.`);
+    src = src.replace(re, `${name} = ${value}`);
+  }
+  return src;
 }
 
 function log(msg) { logEl.textContent += msg + "\n"; logEl.scrollTop = logEl.scrollHeight; }
@@ -590,14 +701,15 @@ async function finish(link, msg) {
 }
 
 $("flash").addEventListener("click", () => {
-  let secs;
-  try { secs = mode3Setting(); } catch (e) { status(e.message, "err"); return; }
+  let settings;
+  try { settings = pageSettings(); } catch (e) { status(e.message, "err"); return; }
   run(async (link) => {
   status("Downloading program…", "warn");
   const resp = await fetch(FIRMWARE_URL, { cache: "no-store" });
   if (!resp.ok) throw new Error("Couldn't download " + FIRMWARE_URL);
-  const firmware = enc.encode(applyMode3(await resp.text(), secs));
-  log(`Program: ${firmware.length} bytes, mode 3 = ${secs === null ? "continuous spin" : "jiggle every " + secs + " s"}`);
+  const firmware = enc.encode(applySettings(await resp.text(), settings));
+  log(`Program: ${firmware.length} bytes`);
+  log(`Settings: ${describe(settings)}`);
 
   const info = await link.exec("import os\nprint(os.uname().release)\nprint(os.listdir('/'))");
   log("Board: MicroPython " + info.trim().replace(/\r?\n/, ", files: "));
