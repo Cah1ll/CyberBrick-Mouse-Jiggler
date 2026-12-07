@@ -13,10 +13,10 @@ Install it from Chrome or Edge in about a minute. You don't need to install any 
 | Mode | LED | What it does |
 |:----:|:---:|--------------|
 | 1 | 🟢 green, 1 blink | Jiggles every **5 s** |
-| 2 | 🟡 yellow, 2 blinks | Jiggles every **30 s** |
-| 3 | 🔵 blue, 3 blinks | Jiggles every **15 s**, or a slow **continuous spin** |
+| 2 | 🟡 yellow, 2 blinks | Jiggles every **15 s** |
+| 3 | 🔵 blue, 3 blinks | Jiggles every **30 s** |
 
-These are the defaults. You can change all three intervals (1–3600 s) on the flasher page before you flash.
+These are the defaults. On the flasher page you can set each mode to any interval from 1 to 3600 s, or switch it to a slow **continuous spin**, before you flash.
 
 - Press the side button to go to the next mode.
 - The LED blinks the mode number, then stays dimly lit in the mode colour.
@@ -77,7 +77,7 @@ The settings are at the top of [`firmware/main.py`](firmware/main.py). The flash
 
 | Setting | What it changes |
 |---------|-----------------|
-| `MODE1_INTERVAL` / `MODE2_INTERVAL` / `MODE3_INTERVAL` ✦ | Seconds between jiggles. Mode 3 can be `None` for continuous spin. |
+| `MODE1_INTERVAL` / `MODE2_INTERVAL` / `MODE3_INTERVAL` ✦ | Seconds between jiggles, or `None` for continuous spin |
 | `NUDGE_SPEED` / `NUDGE_MS` ✦ | How hard (0–65535) and how long each nudge drives the motor |
 | `SPIN_SPEED` ✦ | Motor power for continuous spin |
 | `LED_DIM_AFTER_S` / `LED_DIM_LEVEL` ✦ | When the LED goes dim (`None` = never), and how faint it gets (0 = off) |

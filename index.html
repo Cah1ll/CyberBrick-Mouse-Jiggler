@@ -105,18 +105,33 @@
   .mode-desc code { font: 400 12px/1 var(--mono); color: var(--ink-3); }
 
   /* custom mode controls */
-  .field { display: flex; align-items: baseline; gap: 8px; }
-  .field input[type=number] {
-    width: 2.4ch; min-width: 0; padding: 0 0 2px; border: 0; border-bottom: 2px solid var(--ink);
-    background: transparent; color: var(--ink); outline: none; border-radius: 0;
-    font: 750 2.9rem/.9 var(--sans); font-variation-settings: "wdth" 70; letter-spacing: -.03em;
-    -moz-appearance: textfield; appearance: textfield;
+  .field-label { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: -6px; }
+  .stepper {
+    display: grid; grid-template-columns: 40px 1fr 40px; align-items: stretch; height: 58px; max-width: 220px;
+    background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden;
+    transition: border-color .15s, box-shadow .15s, opacity .15s;
   }
-  .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .field input:focus { border-bottom-color: var(--signal); }
-  .field input.bad { border-bottom-color: var(--err); color: var(--err); }
-  .field input:disabled { opacity: .3; border-bottom-style: dashed; }
-  .field small { font-weight: 600; color: var(--ink-2); }
+  .stepper:hover { box-shadow: 0 0 0 3px var(--paper-2); }
+  .stepper:focus-within { border-color: var(--signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 18%, transparent); }
+  .stepper.bad { border-color: var(--err); }
+  .stepper.off { opacity: .35; box-shadow: none; }
+  .stepper .step {
+    border: 0; background: var(--paper-2); color: var(--ink); font: 500 1.35rem/1 var(--sans);
+    display: grid; place-items: center; transition: background .15s, color .15s;
+  }
+  .stepper .step:first-child { border-right: 1px solid var(--rule); }
+  .stepper .step:last-child { border-left: 1px solid var(--rule); }
+  .stepper .step:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .stepper .step:focus-visible { outline-offset: -3px; }
+  .stepper .num { display: flex; align-items: baseline; justify-content: center; gap: 3px; cursor: text; padding-top: 9px; }
+  .stepper input[type=number] {
+    width: 2ch; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--ink); outline: none;
+    text-align: right; font: 750 2.3rem/1 var(--sans); font-variation-settings: "wdth" 70; letter-spacing: -.03em;
+    -moz-appearance: textfield; appearance: textfield; cursor: text;
+  }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper.bad input { color: var(--err); }
+  .stepper .num span { font-weight: 600; font-size: .95rem; color: var(--ink-2); }
 
   .toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: .9rem; color: var(--ink-2); user-select: none; }
   .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -280,28 +295,39 @@
         <div class="modes">
           <div class="mode" style="--c: var(--led-green)">
             <div class="mode-top"><span class="mode-id">Mode 1</span><i class="led"></i></div>
-            <label class="field" for="m1secs">
-              <input type="number" class="secs" id="m1secs" min="1" max="3600" step="1" value="5" inputmode="numeric" aria-label="Mode 1 seconds between jiggles"><small>s</small>
-            </label>
+            <div class="field-label">Jiggle every</div>
+            <div class="stepper">
+              <button type="button" class="step" data-step="-1" aria-label="Mode 1: fewer seconds">−</button>
+              <label class="num"><input type="number" class="secs" id="m1secs" min="1" max="3600" step="1" value="5" inputmode="numeric" aria-label="Mode 1 seconds between jiggles"><span>s</span></label>
+              <button type="button" class="step" data-step="1" aria-label="Mode 1: more seconds">+</button>
+            </div>
+            <label class="toggle"><input type="checkbox" class="cont" id="m1cont"><span class="track"></span>Continuous spin</label>
             <div class="mode-desc"><code>green · 1 blink</code></div>
           </div>
           <div class="mode" style="--c: var(--led-yellow)">
             <div class="mode-top"><span class="mode-id">Mode 2</span><i class="led"></i></div>
-            <label class="field" for="m2secs">
-              <input type="number" class="secs" id="m2secs" min="1" max="3600" step="1" value="30" inputmode="numeric" aria-label="Mode 2 seconds between jiggles"><small>s</small>
-            </label>
+            <div class="field-label">Jiggle every</div>
+            <div class="stepper">
+              <button type="button" class="step" data-step="-1" aria-label="Mode 2: fewer seconds">−</button>
+              <label class="num"><input type="number" class="secs" id="m2secs" min="1" max="3600" step="1" value="15" inputmode="numeric" aria-label="Mode 2 seconds between jiggles"><span>s</span></label>
+              <button type="button" class="step" data-step="1" aria-label="Mode 2: more seconds">+</button>
+            </div>
+            <label class="toggle"><input type="checkbox" class="cont" id="m2cont"><span class="track"></span>Continuous spin</label>
             <div class="mode-desc"><code>yellow · 2 blinks</code></div>
           </div>
           <div class="mode" style="--c: var(--led-blue)">
             <div class="mode-top"><span class="mode-id">Mode 3</span><i class="led"></i></div>
-            <label class="field" for="m3secs">
-              <input type="number" class="secs" id="m3secs" min="1" max="3600" step="1" value="15" inputmode="numeric" aria-label="Mode 3 seconds between jiggles"><small>s</small>
-            </label>
-            <label class="toggle"><input type="checkbox" id="m3cont"><span class="track"></span>Continuous spin</label>
+            <div class="field-label">Jiggle every</div>
+            <div class="stepper">
+              <button type="button" class="step" data-step="-1" aria-label="Mode 3: fewer seconds">−</button>
+              <label class="num"><input type="number" class="secs" id="m3secs" min="1" max="3600" step="1" value="30" inputmode="numeric" aria-label="Mode 3 seconds between jiggles"><span>s</span></label>
+              <button type="button" class="step" data-step="1" aria-label="Mode 3: more seconds">+</button>
+            </div>
+            <label class="toggle"><input type="checkbox" class="cont" id="m3cont"><span class="track"></span>Continuous spin</label>
             <div class="mode-desc"><code>blue · 3 blinks</code></div>
           </div>
         </div>
-        <p class="fine">Tap a number to change how often that mode jiggles (1–3600 s). Mode 3 can spin non‑stop instead. Everything here is written to the board when you flash.</p>
+        <p class="fine">Use <b>−</b> / <b>+</b> or type a number to set how often each mode jiggles (1–3600 s), or switch on <b>Continuous spin</b> to turn the motor non‑stop instead. Everything here is written to the board when you flash.</p>
 
         <details class="adv" id="adv">
           <summary>Advanced settings</summary>
@@ -424,17 +450,40 @@ if (!("serial" in navigator)) {
 }
 
 // ------------------------------------------------------------ settings
-const m3cont = $("m3cont"), m3secs = $("m3secs");
-const secsInputs = [...document.querySelectorAll("input.secs")];
+// Each mode card: a seconds stepper (−, number, +) and a Continuous switch.
+const MODE_IDS = [1, 2, 3];
+const secsEl = (m) => $(`m${m}secs`), contEl = (m) => $(`m${m}cont`);
+const stepperOf = (el) => el.closest(".stepper");
 
 // Size each seconds box to its digits so the "s" sits right after the number.
 const fitSecs = (el) => (el.style.width = Math.max(1, el.value.length) * 0.92 + 0.15 + "ch");
-for (const el of secsInputs) {
-  el.addEventListener("input", () => { el.classList.remove("bad"); fitSecs(el); });
-  fitSecs(el);
+// Bigger steps for bigger numbers: 1 s up to 10, then 5 s, 30 s, 1 min.
+const stepSize = (v, dir) => {
+  const at = dir > 0 ? v : v - 1;
+  return at < 10 ? 1 : at < 60 ? 5 : at < 300 ? 30 : 60;
+};
+
+for (const m of MODE_IDS) {
+  const input = secsEl(m), cont = contEl(m), box = stepperOf(input);
+  const changed = () => { box.classList.remove("bad"); fitSecs(input); };
+  input.addEventListener("input", changed);
+  fitSecs(input);
+  for (const btn of box.querySelectorAll(".step")) {
+    btn.addEventListener("click", () => {
+      const dir = Number(btn.dataset.step);
+      let v = Math.round(Number(input.value)) || 0;
+      v = Math.min(3600, Math.max(1, v + dir * stepSize(Math.max(1, v), dir)));
+      input.value = v; changed();
+    });
+  }
+  const syncCont = () => {
+    const on = cont.checked;
+    input.disabled = on;
+    box.querySelectorAll(".step").forEach((b) => (b.disabled = on));
+    box.classList.toggle("off", on); box.classList.remove("bad");
+  };
+  cont.addEventListener("change", syncCont); syncCont();
 }
-const syncCont = () => { m3secs.disabled = m3cont.checked; m3secs.classList.remove("bad"); };
-m3cont.addEventListener("change", syncCont); syncCont();
 
 // Presets: each maps to firmware settings.
 // Size = how long each nudge drives the motor. Speed = motor power, for
@@ -456,7 +505,7 @@ const picked = (name) => document.querySelector(`input[name=${name}]:checked`).v
 function readSecs(el, label) {
   const v = Number(el.value);
   if (!Number.isInteger(v) || v < 1 || v > 3600) {
-    el.classList.add("bad"); el.focus();
+    stepperOf(el).classList.add("bad"); el.focus();
     throw new Error(label + " interval must be a whole number of seconds from 1 to 3600.");
   }
   return v;
@@ -466,9 +515,9 @@ function readSecs(el, label) {
 // Throws (and highlights the field) on bad input.
 function pageSettings() {
   return {
-    MODE1_INTERVAL: readSecs($("m1secs"), "Mode 1"),
-    MODE2_INTERVAL: readSecs($("m2secs"), "Mode 2"),
-    MODE3_INTERVAL: m3cont.checked ? "None" : readSecs(m3secs, "Mode 3"),
+    ...Object.fromEntries(MODE_IDS.map((m) => [
+      `MODE${m}_INTERVAL`, contEl(m).checked ? "None" : readSecs(secsEl(m), `Mode ${m}`),
+    ])),
     ...SIZE[picked("size")],
     ...SPEED[picked("speed")],
     ...LED[picked("led")],

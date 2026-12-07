@@ -33,11 +33,11 @@ MODE_FILE = "jiggler_mode.txt"
 # --- The web flasher rewrites the lines below with the choices made on the
 # --- page. Keep each one as "NAME = value" on a single line.
 
-# Seconds between jiggles for each mode. Mode 3 may be None for a slow
-# continuous spin instead.
+# Seconds between jiggles for each mode, or None for a slow continuous
+# spin instead.
 MODE1_INTERVAL = 5
-MODE2_INTERVAL = 30
-MODE3_INTERVAL = 15
+MODE2_INTERVAL = 15
+MODE3_INTERVAL = 30
 
 # Jiggle size: motor power (0-65535) and how long each nudge drives it.
 NUDGE_SPEED = 20000
