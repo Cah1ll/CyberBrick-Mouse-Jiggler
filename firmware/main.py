@@ -10,7 +10,8 @@
 # Press the side button to cycle through the modes. The chosen mode is
 # remembered across power cycles.
 
-from machine import Pin, PWM
+from machine import Pin, PWM, reset
+import os
 import time
 
 try:
@@ -89,6 +90,58 @@ def set_led(colour, level=LED_BRIGHTNESS):
         led.write()
 
 
+def check_restore():
+    """Only a continuous hold from startup can request a restore."""
+    if button.value():
+        return
+    start = time.ticks_ms()
+    while not button.value():
+        elapsed = time.ticks_diff(time.ticks_ms(), start)
+        if elapsed >= 10000:
+            break
+        set_led((1, 0, 0), LED_BRIGHTNESS if elapsed % 500 < 250 else 0)
+        time.sleep_ms(10)
+    else:
+        return
+
+    # Match the flasher's stock-app check. Keep the backup intact and
+    # never unlink boot.py to make room for a replacement.
+    try:
+        with open("boot_stock.py", "rb") as f:
+            stock = f.read()
+        if b"rc_main" not in stock:
+            raise ValueError("No stock RC startup found")
+        compile(stock.decode(), "boot.py", "exec")
+        with open("jiggler_boot.tmp", "wb") as f:
+            f.write(stock)
+        with open("jiggler_boot.tmp", "rb") as f:
+            if f.read() != stock:
+                raise ValueError("Backup copy failed verification")
+        os.rename("jiggler_boot.tmp", "boot.py")
+        os.remove("main.py")
+    except Exception as error:
+        print("Restore failed:", error)
+        # Complete at least one slow fade, even if already released.
+        while True:
+            for step in range(81):
+                set_led((1, 0, 0), LED_BRIGHTNESS * abs(40 - step) // 40)
+                time.sleep_ms(20)
+            if button.value():
+                break
+        return
+
+    try:
+        os.remove(MODE_FILE)
+    except OSError as error:
+        print("Restore cleanup:", error)
+    for _ in range(3):
+        set_led((0, 1, 0))
+        time.sleep_ms(200)
+        set_led((0, 1, 0), 0)
+        time.sleep_ms(150)
+    reset()
+
+
 def load_mode():
     try:
         with open(MODE_FILE) as f:
@@ -133,6 +186,7 @@ JIGGLE = (
 
 
 def main():
+    check_restore()
     mode = load_mode()
     show_mode(mode)
 

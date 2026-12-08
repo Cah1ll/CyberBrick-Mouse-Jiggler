@@ -71,6 +71,15 @@ When the page says **Done**, unplug the board and switch it on.
 - If the board runs Bambu's stock remote-control app, the flasher saves the app's start-up file on the board as `boot_stock.py` and hands start-up over to the jiggler. The stock app's own files stay on the board.
 - **Restore stock app** puts that start-up file back and removes the jiggler.
 
+## Restore without a computer
+
+With the power off, hold the external side button and switch on. Keep holding through 10 seconds of quick red flashes. Release early to cancel.
+
+- **Three green flashes** mean the stock startup was restored. Release the button and leave power on while the Core restarts.
+- **A slow red pulse** means the restore failed. Release the button to resume the jiggler after the pulse.
+
+The restore requires a usable `boot_stock.py` saved by the flasher. This restores the stock startup, not a factory reset. Older installations need to be flashed once with this version first.
+
 ## Tuning
 
 The settings are at the top of [`firmware/main.py`](firmware/main.py). The flasher overwrites the ones marked ✦ with the choices on the page, so change those on the page instead.
