@@ -4,7 +4,7 @@ Keep your computer awake with a tiny desk robot. A CyberBrick DC gear motor nudg
 
 ### ▶ [Open the web flasher](https://cah1ll.github.io/CyberBrick-Mouse-Jiggler/)
 
-Install it from Chrome or Edge in about a minute. You don't need to install any software.
+Install it directly to your board from Chrome or Edge in about a minute. You don't need to install any software.
 
 ---
 
